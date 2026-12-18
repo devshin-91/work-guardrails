@@ -15,14 +15,14 @@ A global Claude Code skill for scope management, pre-completion verification, co
 
 ## Topics Covered
 
-1. **Scope management** — report scope before starting, no out-of-scope work, ask before expanding
+1. **Scope management** — report scope before starting, no out-of-scope work, ask before expanding, read approved scope literally, map and ask before deleting or moving, confirm your reading of ambiguous instructions first
 2. **Verification** — run code and tests, confirm symbols exist, check for regressions, no swallowed errors
 3. **When verification is impossible** — state what could not be verified, never claim "done" without it
 4. **Volatile information** — model IDs, APIs, prices, CLI flags, etc.: never trust training knowledge, search instead
 5. **Document vs code conflict** — code is the source of truth, except CLAUDE.md behavioral rules
 6. **Explanation and approval** — explain results, don't proceed without user confirmation
 7. **Complexity management** — no premature abstraction, clean diffs
-8. **Context drift detection** — same error for 5+ turns triggers a full-context re-read
+8. **Context drift detection** — same error for 5+ turns triggers a full-context re-read; when told about an unrequested change, compare every change with the approved wording
 9. **Timeout/hang handling** — classify into 4 causes, then respond accordingly
 
 ## Usage
