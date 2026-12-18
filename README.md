@@ -9,8 +9,7 @@ Claude Code 전역 스킬. 모든 작업(코딩, 문서, 리서치, 브라우저
 | 파일 | 역할 |
 |---|---|
 | `SKILL.md` | 상세 체크리스트. `/work-guardrails`로 로드 |
-| `CLAUDE.section.md` | 핵심 규칙. `~/.claude/CLAUDE.md`에 붙여 넣으면 매 대화 시작 때 자동 로드 |
-| `hooks/remind.py` | 훅 스크립트(선택). 매 턴 짧은 상기문을 넣고, 맥락 압축 뒤 핵심 규칙을 다시 넣는다 |
+| `~/.claude/CLAUDE.md` "작업 가드레일" 섹션 | 핵심 규칙. 매 대화마다 자동 로드 |
 
 `CLAUDE.md`가 규칙, `SKILL.md`가 절차. `CLAUDE.md`는 간결하게(200줄 이내), `SKILL.md`는 필요한 만큼 상세하게.
 
@@ -26,70 +25,9 @@ Claude Code 전역 스킬. 모든 작업(코딩, 문서, 리서치, 브라우저
 8. **맥락 이탈 감지** — 5턴 이상 같은 오류면 전체 흐름 재점검
 9. **타임아웃·행 대응** — 4가지 원인 분류 후 대응
 
-## 설치
-
-### 1. 스킬 받기
-
-```bash
-git clone https://github.com/devshin-91/work-guardrails ~/.claude/skills/work-guardrails
-```
-
-Windows에서는 `~` 대신 `%USERPROFILE%\.claude\skills\work-guardrails`에 받는다.
-
-여기까지 하면 `/work-guardrails`로 상세 체크리스트를 부를 수 있다. Claude가 스킬 설명에 맞는 상황이라고 판단하면 스스로 부르기도 한다.
-
-### 2. 핵심 규칙 자동 적용
-
-`CLAUDE.section.md`의 내용을 `~/.claude/CLAUDE.md` 끝에 붙여 넣는다. 파일이 없으면 새로 만든다. 편집기로 붙여 넣어도 되고, macOS·Linux·Git Bash에서는 아래 명령으로 덧붙일 수 있다.
-
-```bash
-cat ~/.claude/skills/work-guardrails/CLAUDE.section.md >> ~/.claude/CLAUDE.md
-```
-
-`~/.claude/CLAUDE.md`는 모든 대화 시작 때 자동으로 읽힌다. 이 단계를 건너뛰면 자동 적용되는 규칙이 없고, 스킬을 부를 때만 적용된다.
-
-### 3. 훅으로 매 턴 상기 (선택)
-
-`CLAUDE.md`는 대화 시작 때 한 번 들어간다. 대화가 길어지면 초반에 들어간 지시가 덜 지켜질 수 있으므로, 훅으로 매 턴 짧은 상기문을 넣을 수 있다.
-
-`~/.claude/settings.json`의 `"hooks"`에 아래 두 항목을 넣는다. 이미 `"hooks"`가 있으면 그 안에 합친다. Windows에서는 `python3`을 `python`으로 바꾼다.
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/skills/work-guardrails/hooks/remind.py turn", "timeout": 10 }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "compact",
-        "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/skills/work-guardrails/hooks/remind.py compact", "timeout": 10 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-| 훅 | 언제 | 넣는 내용 |
-|---|---|---|
-| `UserPromptSubmit` | 사용자가 메시지를 보낼 때마다 | 범위 보고, 범위 밖 작업 전 질문, 완료 전 검증, 확인 전 다음 단계 금지를 담은 상기문 한 단락 |
-| `SessionStart` (`compact`) | 맥락이 압축된 직후 | `CLAUDE.section.md` 전체 |
-
-- 두 훅 모두 표준 출력을 Claude의 맥락에 넣는 Claude Code 동작을 쓴다([hooks 문서](https://code.claude.com/docs/en/hooks)). 스크립트는 Python 표준 라이브러리만 쓴다.
-- 비용: 상기문은 매 턴 한국어 약 200자가 맥락에 더해진다. 압축 훅은 압축할 때마다 `CLAUDE.section.md` 전체(약 2,000자)를 더한다.
-- `SessionStart` 훅은 보험이다. 공식 문서는 사용자 수준 `~/.claude/CLAUDE.md`가 압축 뒤에도 남는지 명시하지 않는다. 남는다면 같은 규칙이 한 번 더 들어간다. 필요 없으면 이 항목은 빼도 된다.
-- 끄기: `settings.json`에서 해당 항목을 지운다. 모든 훅을 끄려면 `"disableAllHooks": true`를 쓴다.
-- 설정 파일을 고치면 보통 바로 반영된다. 반영되지 않으면 Claude Code를 다시 시작한다. 등록된 훅은 `/hooks`에서 볼 수 있다.
-
 ## 사용법
 
-자동 적용: 설치 2단계를 마치면 `CLAUDE.md`의 "작업 가드레일" 규칙이 모든 대화에 적용된다. 3단계 훅을 걸면 매 턴 상기문이 함께 들어간다.
+자동 적용: `CLAUDE.md`의 "작업 가드레일" 규칙은 모든 대화에서 적용됨.
 
 상세 체크리스트가 필요할 때:
 ```
@@ -101,7 +39,7 @@ cat ~/.claude/skills/work-guardrails/CLAUDE.section.md >> ~/.claude/CLAUDE.md
 | 이름 | 역할 |
 |---|---|
 | [@devshin-91](https://github.com/devshin-91) | 가드레일 규칙 설계, 변동 정보 규칙 제안, 검증 기준 정의, 모든 의사결정 |
-| Claude(Opus 5.5) | 리서치, 구현, loop-engineering 파이프라인 실행, 클린룸 리뷰 |
+| Claude (Opus 4.6) | 리서치, 구현, loop-engineering 파이프라인 실행, 클린룸 리뷰 |
 
 ## 검증 이력
 

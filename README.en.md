@@ -9,8 +9,7 @@ A global Claude Code skill for scope management, pre-completion verification, co
 | File | Role |
 |---|---|
 | `SKILL.md` | Detailed checklists. Loaded via `/work-guardrails` |
-| `CLAUDE.section.md` | Core rules. Paste into `~/.claude/CLAUDE.md` to have them loaded at the start of every conversation |
-| `hooks/remind.py` | Hook script (optional). Adds a short reminder on every turn and re-adds the core rules after context compaction |
+| `~/.claude/CLAUDE.md` guardrail section | Core rules. Auto-loaded every conversation |
 
 `CLAUDE.md` holds the rules, `SKILL.md` holds the procedures. `CLAUDE.md` stays concise (under 200 lines), `SKILL.md` goes into detail as needed.
 
@@ -26,72 +25,9 @@ A global Claude Code skill for scope management, pre-completion verification, co
 8. **Context drift detection** — same error for 5+ turns triggers a full-context re-read
 9. **Timeout/hang handling** — classify into 4 causes, then respond accordingly
 
-## Installation
-
-### 1. Get the skill
-
-```bash
-git clone https://github.com/devshin-91/work-guardrails ~/.claude/skills/work-guardrails
-```
-
-On Windows, clone into `%USERPROFILE%\.claude\skills\work-guardrails` instead of `~`.
-
-This is enough to load the detailed checklists with `/work-guardrails`. Claude may also load the skill on its own when a task matches the skill description.
-
-### 2. Apply the core rules automatically
-
-Append the contents of `CLAUDE.section.md` to the end of `~/.claude/CLAUDE.md` (create the file if it does not exist). Paste it in an editor, or on macOS, Linux or Git Bash run:
-
-```bash
-cat ~/.claude/skills/work-guardrails/CLAUDE.section.md >> ~/.claude/CLAUDE.md
-```
-
-`~/.claude/CLAUDE.md` is read automatically at the start of every conversation. Skip this step and no rules apply automatically; they apply only when the skill is loaded.
-
-The rules are written in Korean.
-
-### 3. Remind on every turn with hooks (optional)
-
-`CLAUDE.md` enters the context once, at the start of a conversation. In a long conversation, instructions from the start can be followed less closely, so a hook can add a short reminder on every turn.
-
-Add the two entries below under `"hooks"` in `~/.claude/settings.json`. If `"hooks"` already exists, merge them into it. On Windows, replace `python3` with `python`.
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/skills/work-guardrails/hooks/remind.py turn", "timeout": 10 }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "compact",
-        "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/skills/work-guardrails/hooks/remind.py compact", "timeout": 10 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-| Hook | When | What it adds |
-|---|---|---|
-| `UserPromptSubmit` | Every time the user sends a message | One paragraph (in Korean) reminding Claude to report scope, ask before out-of-scope work, verify before claiming completion, and wait for confirmation before the next step |
-| `SessionStart` (`compact`) | Right after the context is compacted | The whole of `CLAUDE.section.md` |
-
-- Both hooks rely on Claude Code adding a hook's standard output to Claude's context ([hooks docs](https://code.claude.com/docs/en/hooks)). The script uses only the Python standard library.
-- Cost: the reminder adds about 200 Korean characters to the context on every turn. The compaction hook adds all of `CLAUDE.section.md` (about 2,000 characters) at each compaction.
-- The `SessionStart` hook is insurance. The official docs do not state whether the user-level `~/.claude/CLAUDE.md` stays after compaction. If it does, the same rules are added once more. Leave this entry out if you do not need it.
-- To turn them off, delete the entries from `settings.json`. To turn off all hooks, use `"disableAllHooks": true`.
-- Edits to the settings file are usually picked up right away. If not, restart Claude Code. Registered hooks are listed in `/hooks`.
-
 ## Usage
 
-Automatic: after installation step 2, the CLAUDE.md guardrail rules apply to every conversation. With the step 3 hooks, a reminder is added on every turn as well.
+Automatic: the CLAUDE.md guardrail rules apply to every conversation.
 
 For detailed checklists:
 ```
@@ -103,7 +39,7 @@ For detailed checklists:
 | Name | Role |
 |---|---|
 | [@devshin-91](https://github.com/devshin-91) | Guardrail rule design, volatile info rule proposal, acceptance criteria, all decisions |
-| Claude(Opus 5.5) | Research, implementation, loop-engineering pipeline execution, clean-room review |
+| Claude (Opus 4.6) | Research, implementation, loop-engineering pipeline execution, clean-room review |
 
 ## Verification History
 
