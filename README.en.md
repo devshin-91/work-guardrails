@@ -15,7 +15,7 @@ A global Claude Code skill for scope management, pre-completion verification, co
 
 ## Topics Covered
 
-1. **Scope management** — report scope before starting, no out-of-scope work, ask before expanding, read approved scope literally, map and ask before deleting or moving, confirm your reading of ambiguous instructions first
+1. **Scope management** — report scope before starting, no out-of-scope work, ask before expanding, read approved scope literally, map and ask before deleting or moving, confirm your reading of ambiguous instructions first, and even on open-ended cleanup requests never make shortening the wording the default
 2. **Verification** — run code and tests, confirm symbols exist, check for regressions, no swallowed errors
 3. **When verification is impossible** — state what could not be verified, never claim "done" without it
 4. **Volatile information** — model IDs, APIs, prices, CLI flags, etc.: never trust training knowledge, search instead
